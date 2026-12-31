@@ -22,7 +22,7 @@ router.post("/logout",(req,res)=>{res.clearCookie("visionlab_admin",{httpOnly:tr
 router.use(requireAdmin);
 router.get("/me",(req,res)=>res.json({email:req.admin.email}));
 router.get("/stats",async(req,res,next)=>{try{res.json({analyses:await Analysis.countDocuments(),latest:await Analysis.find().sort({createdAt:-1}).limit(10).select("createdAt modelsUsed tags combinedSummary selectedTypes imageMimeType")})}catch(e){next(e)}});
-router.get("/settings",async(req,res,next)=>{try{const c=await getApiConfig();res.json({groq:{enabled:c.enabled,configured:Boolean(c.apiKey),model:process.env.GROQ_VISION_MODEL||"qwen/qwen3.6-27b"}})}catch(e){next(e)}});
+router.get("/settings",async(req,res,next)=>{try{const c=await getApiConfig();res.json({groq:{enabled:c.enabled,configured:Boolean(c.apiKey),model:process.env.GROQ_VISION_MODEL||"qwen/qwen3.8-27b"}})}catch(e){next(e)}});
 router.put("/settings/groq",async(req,res,next)=>{try{const {enabled,apiKey}=req.body||{};res.json(await setApiConfig({enabled,apiKey}))}catch(e){next(e)}});
 router.get("/analyses",async(req,res,next)=>{try{const limit=Math.min(Number(req.query.limit)||100,200);const rows=await Analysis.find().sort({createdAt:-1}).limit(limit);res.json(rows.map(x=>({...x.toObject(),id:String(x._id),imageUrl:`data:${x.imageMimeType};base64,${x.imageDataBase64}`})))}catch(e){next(e)}});
 router.get("/analyses/:id",async(req,res,next)=>{try{const x=await Analysis.findById(req.params.id);if(!x)return res.status(404).json({message:"Analysis not found"});res.json({...x.toObject(),id:String(x._id),imageUrl:`data:${x.imageMimeType};base64,${x.imageDataBase64}`})}catch(e){next(e)}});
