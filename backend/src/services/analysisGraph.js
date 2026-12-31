@@ -51,7 +51,7 @@ const analyzeNode = async (state) => {
   if (!config.enabled) return { error: "Groq API is disabled by the administrator." };
   if (!config.apiKey) return { error: "Groq API key is not configured. Ask an administrator to configure it." };
   try {
-    const model = process.env.GROQ_VISION_MODEL || "qwen/qwen3.6-27b";
+    const model = process.env.GROQ_VISION_MODEL || "qwen/qwen3.8-27b";
     const llm = new ChatGroq({ apiKey: config.apiKey, model, temperature: 0.1, maxTokens: 4096 });
     const response = await llm.invoke([new HumanMessage({ content: [
       { type: "text", text: buildPrompt(state.types, state.prompt) },
